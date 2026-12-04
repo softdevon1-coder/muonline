@@ -75,6 +75,15 @@ namespace Client.Main.Scenes
         public InventoryControl InventoryControl => _inventoryControl;
         public TradeControl TradeControl => TradeControl.Instance;
         public PauseMenuControl PauseMenu => _pauseMenu;
+        public Client.Main.Controls.UI.Game.Character.CharacterInfoWindowControl CharacterInfoWindow => _characterInfoWindow;
+        public MoveCommandWindow MoveCommandWindow => _moveCommandWindow;
+        public ChatInputBoxControl ChatInput => _chatInput;
+        public void SendQuickChatCommand(string cmd)
+        {
+            var svc = MuGame.Network?.GetCharacterService();
+            if (svc != null && !string.IsNullOrWhiteSpace(cmd))
+                _ = svc.SendChatMessageAsync(cmd);
+        }
 
         public static readonly IReadOnlyDictionary<byte, Type> MapWorldRegistry = DiscoverWorlds();
 
