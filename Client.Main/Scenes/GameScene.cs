@@ -82,7 +82,7 @@ namespace Client.Main.Scenes
         {
             var svc = MuGame.Network?.GetCharacterService();
             if (svc != null && !string.IsNullOrWhiteSpace(cmd))
-                _ = svc.SendChatMessageAsync(cmd);
+                _ = svc.SendChatMessageAsync(MuGame.Network?.GetCharacterState()?.Name ?? string.Empty, cmd);
         }
 
         public static readonly IReadOnlyDictionary<byte, Type> MapWorldRegistry = DiscoverWorlds();
