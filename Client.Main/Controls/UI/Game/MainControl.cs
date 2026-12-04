@@ -1,5 +1,6 @@
 ﻿using Client.Main.Controllers;
 using Client.Main.Controls.UI;
+using Client.Main.Controls.UI.Common;
 using Client.Main.Controls.UI.Game.Hud;
 using Client.Main.Controls.UI.Game.Inventory;
 using Client.Main.Core.Client;
@@ -30,6 +31,76 @@ namespace Client.Main.Controls.UI.Game
         private readonly List<DrawEntry> _drawEntries = new();
         private IReadOnlyList<GameControl> _lastControlsSnapshot = Array.Empty<GameControl>();
         private int _lastControlsRenderOrderHash = 0;
+
+        private void AddClassicMobileSideBar()
+        {
+            var items = new (string Label, Action OnTap)[]
+            {
+                ("INV", () => {
+                    var inv = (Scene as GameScene)?.InventoryControl;
+                    if (inv != null) { if (inv.Visible) inv.Hide(); else inv.Show(); }
+                }),
+                ("PJ", () => {
+                    var ch = (Scene as GameScene)?.CharacterInfoWindow;
+                    if (ch != null) { if (ch.Visible) ch.Hide(); else ch.Show(); }
+                }),
+                ("MAP", () => {
+                    var mp = (Scene as GameScene)?.MoveCommandWindow;
+                    if (mp != null) mp.Toggle();
+                }),
+                ("CHAT", () => {
+                    var ci = (Scene as GameScene)?.ChatInput;
+                    if (ci != null) { if (ci.Visible) ci.Hide(); else ci.Show(); }
+                }),
+                ("OFIC", () => {
+                    var gs = Scene as GameScene;
+                    gs?.SendQuickChatCommand("/skills");
+                }),
+                ("ORO", () => {
+                    var gs = Scene as GameScene;
+                    gs?.SendQuickChatCommand("/invasion");
+                }),
+                ("MENU", () => {
+                    var pm = (Scene as GameScene)?.PauseMenu;
+                    if (pm != null) pm.Visible = !pm.Visible;
+                }),
+            };
+
+            int startX = 1196;
+            int startY = 120;
+            int btnW = 72;
+            int btnH = 42;
+            int gap = 8;
+
+            for (int i = 0; i < items.Length; i++)
+            {
+                var (label, action) = items[i];
+                var btn = new ButtonControl
+                {
+                    Name = $"MobileSide_{label}",
+                    Text = label,
+                    FontSize = 14f,
+                    TextColor = new Color(242, 212, 130),
+                    HoverTextColor = Color.White,
+                    BackgroundColor = new Color(24, 18, 14, 215),
+                    HoverBackgroundColor = new Color(58, 42, 24, 235),
+                    PressedBackgroundColor = new Color(88, 62, 30, 245),
+                    BorderColor = new Color(195, 152, 68, 240),
+                    BorderThickness = 2,
+                    X = startX,
+                    Y = startY + i * (btnH + gap),
+                    ViewSize = new Point(btnW, btnH),
+                    Interactive = true,
+                };
+                btn.Click += (_, _) =>
+                {
+                    Scene?.SetMouseInputConsumed();
+                    action();
+                    SoundController.Instance?.PlayBuffer("Sound/iButtonClick.wav");
+                };
+                Controls.Add(btn);
+            }
+        }
 
         public MainControl(CharacterState state)
         {
@@ -86,6 +157,7 @@ namespace Client.Main.Controls.UI.Game
 
             CreateControls();
             UpdateLayout();
+            AddClassicMobileSideBar();
 
             if (Controls.FirstOrDefault(c => c.Name == "InventoryButton" || c.Name == "InventoryButton") is TextureControl inventoryButton)
             {
