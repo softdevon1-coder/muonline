@@ -182,15 +182,17 @@ namespace MuAndroid
         {
             Constants.DRAW_GRASS = false;
             Constants.ENABLE_DYNAMIC_LIGHTS = false;
-            Constants.ENABLE_DYNAMIC_LIGHTING_SHADER = true;
+            Constants.ENABLE_DYNAMIC_LIGHTING_SHADER = false;
             Constants.ENABLE_TERRAIN_GPU_LIGHTING = false;
             Constants.OPTIMIZE_FOR_INTEGRATED_GPU = true;
             Constants.ENABLE_LOW_QUALITY_IN_LOGIN_SCENE = true;
-            Constants.ENABLE_ITEM_MATERIAL_SHADER = true;
-            Constants.ENABLE_MONSTER_MATERIAL_SHADER = true;
+            Constants.ENABLE_ITEM_MATERIAL_SHADER = false;
+            Constants.ENABLE_MONSTER_MATERIAL_SHADER = false;
             Constants.ENABLE_WEAPON_TRAIL = false;
             Constants.HIGH_QUALITY_TEXTURES = false;
-            Constants.RENDER_SCALE = 0.75f;
+            Constants.RENDER_SCALE = 0.65f;
+            Constants.ENABLE_SHADOW_MAPPING = false;
+            Constants.MSAA_ENABLED = false;
             Constants.DYNAMIC_LIGHT_UPDATE_FPS = 30;
             Constants.FOV_SCALE = 0.8f;
         }
