@@ -42,11 +42,11 @@ namespace Client.Main.Controls.UI.Game
                 }),
                 ("PJ", () => {
                     var ch = (Scene as GameScene)?.CharacterInfoWindow;
-                    if (ch != null) { if (ch.Visible) ch.Hide(); else ch.Show(); }
+                    if (ch != null) ch.Visible = !ch.Visible;
                 }),
                 ("MAP", () => {
                     var mp = (Scene as GameScene)?.MoveCommandWindow;
-                    if (mp != null) mp.Toggle();
+                    if (mp != null) mp.Visible = !mp.Visible;
                 }),
                 ("CHAT", () => {
                     var ci = (Scene as GameScene)?.ChatInput;
