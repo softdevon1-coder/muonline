@@ -16,6 +16,7 @@
     <MonoGamePlatform>Android</MonoGamePlatform>
 
     <RunAOTCompilation>false</RunAOTCompilation>
+    <UseInterpreter>true</UseInterpreter>
     <EnableLLVM>false</EnableLLVM>
 
     <!-- Disable Fast Deployment for Debug builds -->
