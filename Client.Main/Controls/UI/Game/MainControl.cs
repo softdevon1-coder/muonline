@@ -44,6 +44,11 @@ namespace Client.Main.Controls.UI.Game
                     var ch = (Scene as GameScene)?.CharacterInfoWindow;
                     if (ch != null) ch.Visible = !ch.Visible;
                 }),
+                ("SKL", () => {
+                    var gs = Scene as GameScene;
+                    var skillCtrl = gs?.Controls.FirstOrDefault(x => x.GetType().Name.Contains("SkillSelection", StringComparison.OrdinalIgnoreCase));
+                    if (skillCtrl != null) skillCtrl.Visible = !skillCtrl.Visible;
+                }),
                 ("MAP", () => {
                     var mp = (Scene as GameScene)?.MoveCommandWindow;
                     if (mp != null) mp.Visible = !mp.Visible;
@@ -67,7 +72,7 @@ namespace Client.Main.Controls.UI.Game
             };
 
             int startX = 1196;
-            int startY = 120;
+            int startY = 86;
             int btnW = 72;
             int btnH = 42;
             int gap = 8;
@@ -99,6 +104,7 @@ namespace Client.Main.Controls.UI.Game
                     SoundController.Instance?.PlayBuffer("Sound/iButtonClick.wav");
                 };
                 Controls.Add(btn);
+                btn.BringToFront();
             }
         }
 
@@ -156,6 +162,8 @@ namespace Client.Main.Controls.UI.Game
             ControlFactories["SettingsButton"] = CreateHudButton;
 
             CreateControls();
+            AutoViewSize = false;
+            ViewSize = new Point(1280, 720);
             UpdateLayout();
             AddClassicMobileSideBar();
 
