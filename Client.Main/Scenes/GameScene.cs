@@ -80,9 +80,8 @@ namespace Client.Main.Scenes
         public ChatInputBoxControl ChatInput => _chatInput;
         public void SendQuickChatCommand(string cmd)
         {
-            var svc = MuGame.Network?.GetCharacterService();
-            if (svc != null && !string.IsNullOrWhiteSpace(cmd))
-                _ = svc.SendChatMessageAsync(0, MuGame.Network?.GetCharacterState()?.Name ?? string.Empty, cmd);
+            if (MuGame.Network != null && !string.IsNullOrWhiteSpace(cmd))
+                _ = MuGame.Network.SendPublicChatMessageAsync(cmd);
         }
 
         public static readonly IReadOnlyDictionary<byte, Type> MapWorldRegistry = DiscoverWorlds();
