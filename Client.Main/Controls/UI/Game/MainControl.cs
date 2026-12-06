@@ -32,82 +32,132 @@ namespace Client.Main.Controls.UI.Game
         private IReadOnlyList<GameControl> _lastControlsSnapshot = Array.Empty<GameControl>();
         private int _lastControlsRenderOrderHash = 0;
 
+        private bool _mobileCombatMode = false;
+        private readonly List<GameControl> _menuModeButtons = new();
+        private readonly List<GameControl> _combatModeButtons = new();
+
         private void AddClassicMobileSideBar()
         {
-            var items = new (string Label, Action OnTap)[]
+            ButtonControl MakeClassicBtn(string name, string label, int x, int y, int w, int h, Color bg, Color border, Action onTap)
             {
-                ("INV", () => {
-                    var inv = (Scene as GameScene)?.InventoryControl;
-                    if (inv != null) { if (inv.Visible) inv.Hide(); else inv.Show(); }
-                }),
-                ("PJ", () => {
-                    var ch = (Scene as GameScene)?.CharacterInfoWindow;
-                    if (ch != null) ch.Visible = !ch.Visible;
-                }),
-                ("SKL", () => {
-                    var gs = Scene as GameScene;
-                    var skillCtrl = gs?.Controls.FirstOrDefault(x => x.GetType().Name.Contains("SkillSelection", StringComparison.OrdinalIgnoreCase));
-                    if (skillCtrl != null) skillCtrl.Visible = !skillCtrl.Visible;
-                }),
-                ("MAP", () => {
-                    var mp = (Scene as GameScene)?.MoveCommandWindow;
-                    if (mp != null) mp.Visible = !mp.Visible;
-                }),
-                ("CHAT", () => {
-                    var ci = (Scene as GameScene)?.ChatInput;
-                    if (ci != null) { if (ci.Visible) ci.Hide(); else ci.Show(); }
-                }),
-                ("OFIC", () => {
-                    var gs = Scene as GameScene;
-                    gs?.SendQuickChatCommand("/skills");
-                }),
-                ("ORO", () => {
-                    var gs = Scene as GameScene;
-                    gs?.SendQuickChatCommand("/invasion");
-                }),
-                ("MENU", () => {
-                    var pm = (Scene as GameScene)?.PauseMenu;
-                    if (pm != null) pm.Visible = !pm.Visible;
-                }),
-            };
-
-            int startX = 1196;
-            int startY = 86;
-            int btnW = 72;
-            int btnH = 42;
-            int gap = 8;
-
-            for (int i = 0; i < items.Length; i++)
-            {
-                var (label, action) = items[i];
                 var btn = new ButtonControl
                 {
-                    Name = $"MobileSide_{label}",
+                    Name = name,
                     Text = label,
-                    FontSize = 14f,
-                    TextColor = new Color(242, 212, 130),
+                    FontSize = w >= 80 ? 15f : 13f,
+                    TextColor = new Color(245, 215, 130),
                     HoverTextColor = Color.White,
-                    BackgroundColor = new Color(24, 18, 14, 215),
-                    HoverBackgroundColor = new Color(58, 42, 24, 235),
-                    PressedBackgroundColor = new Color(88, 62, 30, 245),
-                    BorderColor = new Color(195, 152, 68, 240),
+                    BackgroundColor = bg,
+                    HoverBackgroundColor = new Color(68, 48, 26, 235),
+                    PressedBackgroundColor = new Color(98, 68, 32, 245),
+                    BorderColor = border,
                     BorderThickness = 2,
-                    X = startX,
-                    Y = startY + i * (btnH + gap),
-                    ViewSize = new Point(btnW, btnH),
+                    X = x,
+                    Y = y,
+                    ViewSize = new Point(w, h),
                     Interactive = true,
                 };
                 btn.Click += (_, _) =>
                 {
                     Scene?.SetMouseInputConsumed();
-                    action();
+                    onTap();
                     SoundController.Instance?.PlayBuffer("Sound/iButtonClick.wav");
                 };
                 Controls.Add(btn);
                 btn.BringToFront();
+                return btn;
             }
-        }
 
+            void ToggleInventory()
+            {
+                var inv = (Scene as GameScene)?.InventoryControl;
+                if (inv != null) { if (inv.Visible) inv.Hide(); else inv.Show(); }
+            }
+
+            void ToggleHelper()
+            {
+                var gs = Scene as GameScene;
+                gs?.SendQuickChatCommand("/attack");
+            }
+
+            // Boton Switch arriba a la derecha (alterna entre Modo Menu y Modo Combate como en la captura)
+            var switchBtn = MakeClassicBtn(
+                "Mobile_Switch",
+                "MENU / ATK",
+                1156, 28, 110, 36,
+                new Color(34, 24, 16, 225),
+                new Color(215, 172, 78, 250),
+                () =>
+                {
+                    _mobileCombatMode = !_mobileCombatMode;
+                    foreach (var b in _menuModeButtons) b.Visible = !_mobileCombatMode;
+                    foreach (var b in _combatModeButtons) b.Visible = _mobileCombatMode;
+                });
+
+            // 1) MODO MENU: Grilla clasica piedra y oro al costado derecho
+            var menuItems = new (string Label, Action OnTap)[]
+            {
+                ("INV",    ToggleInventory),
+                ("HELPER", ToggleHelper),
+                ("PJ",     () => { var ch = (Scene as GameScene)?.CharacterInfoWindow; if (ch != null) ch.Visible = !ch.Visible; }),
+                ("SKL",    () => { var gs = Scene as GameScene; var sk = gs?.Controls.FirstOrDefault(x => x.GetType().Name.Contains("SkillSelection", StringComparison.OrdinalIgnoreCase)); if (sk != null) sk.Visible = !sk.Visible; }),
+                ("MAP",    () => { var mp = (Scene as GameScene)?.MoveCommandWindow; if (mp != null) mp.Visible = !mp.Visible; }),
+                ("OFIC",   () => { (Scene as GameScene)?.SendQuickChatCommand("/skills"); }),
+                ("ORO",    () => { (Scene as GameScene)?.SendQuickChatCommand("/invasion"); }),
+                ("CHAT",   () => { var ci = (Scene as GameScene)?.ChatInput; if (ci != null) { if (ci.Visible) ci.Hide(); else ci.Show(); } }),
+                ("OPC",    () => { var pm = (Scene as GameScene)?.PauseMenu; if (pm != null) pm.Visible = !pm.Visible; }),
+            };
+
+            // 3 columnas x 3 filas en el costado derecho (estilo captura 1)
+            int gridX = 1044;
+            int gridY = 80;
+            int cellW = 70;
+            int cellH = 48;
+            int gap = 6;
+            for (int i = 0; i < menuItems.Length; i++)
+            {
+                int col = i % 3;
+                int row = i / 3;
+                var (lbl, act) = menuItems[i];
+                var b = MakeClassicBtn(
+                    $"MobileMenu_{lbl}",
+                    lbl,
+                    gridX + col * (cellW + gap),
+                    gridY + row * (cellH + gap),
+                    cellW, cellH,
+                    new Color(26, 20, 15, 220),
+                    new Color(195, 152, 68, 240),
+                    act);
+                _menuModeButtons.Add(b);
+            }
+
+            // 2) MODO COMBATE: Inv + Helper arriba, Ataque grande y 3 Skills abajo a la derecha (estilo captura 2)
+            _combatModeButtons.Add(MakeClassicBtn("MobileCbt_INV", "INV", 1192, 80, 74, 44, new Color(26, 20, 15, 215), new Color(195, 152, 68, 240), ToggleInventory));
+            _combatModeButtons.Add(MakeClassicBtn("MobileCbt_HLP", "HELPER", 1192, 132, 74, 44, new Color(26, 20, 15, 215), new Color(195, 152, 68, 240), ToggleHelper));
+            _combatModeButtons.Add(MakeClassicBtn("MobileCbt_ATK", "ATAQUE", 1166, 515, 96, 82, new Color(86, 22, 18, 230), new Color(225, 178, 82, 250), () =>
+            {
+                var gs = Scene as GameScene;
+                gs?.SendQuickChatCommand("/attack");
+            }));
+            _combatModeButtons.Add(MakeClassicBtn("MobileCbt_S1", "SKL 1", 1094, 540, 64, 54, new Color(28, 22, 18, 220), new Color(195, 152, 68, 240), () =>
+            {
+                var gs = Scene as GameScene;
+                var sk = gs?.Controls.FirstOrDefault(x => x.GetType().Name.Contains("SkillSelection", StringComparison.OrdinalIgnoreCase));
+                if (sk != null) sk.Visible = !sk.Visible;
+            }));
+            _combatModeButtons.Add(MakeClassicBtn("MobileCbt_S2", "MAP", 1106, 474, 64, 54, new Color(28, 22, 18, 220), new Color(195, 152, 68, 240), () =>
+            {
+                var mp = (Scene as GameScene)?.MoveCommandWindow;
+                if (mp != null) mp.Visible = !mp.Visible;
+            }));
+            _combatModeButtons.Add(MakeClassicBtn("MobileCbt_S3", "CHAT", 1184, 446, 68, 54, new Color(28, 22, 18, 220), new Color(195, 152, 68, 240), () =>
+            {
+                var ci = (Scene as GameScene)?.ChatInput;
+                if (ci != null) { if (ci.Visible) ci.Hide(); else ci.Show(); }
+            }));
+
+            foreach (var b in _combatModeButtons) b.Visible = false;
+        }
         public MainControl(CharacterState state)
         {
             // Semi-transparent hotkeys
